@@ -1,6 +1,6 @@
 {
-  "name": "mkt2",
-  "version": "0.1.0",
+  "name": "@marcebollin/mkt2",
+  "version": "0.1.1",
   "description": "Keep a marketing brief, creative versions and experiment results in your own project.",
   "repository": {
     "type": "git",

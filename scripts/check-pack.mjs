@@ -11,6 +11,11 @@ const checksum = createHash('sha256').update(readFileSync(archive)).digest('hex'
 assert.equal(meta.sha256, checksum)
 try {
   execFileSync('tar', ['-xzf', archive, '-C', here])
+  const pkg = JSON.parse(readFileSync(join(here, 'package/package.json'), 'utf8'))
+  assert.equal(meta.name, '@marcebollin/mkt2')
+  assert.equal(pkg.name, meta.name)
+  assert.equal(pkg.version, meta.version)
+  assert.deepEqual(pkg.bin, { mkt2: 'bin/mkt2.mjs' })
   const cwd = join(here, 'project')
   mkdirSync(cwd)
   const cli = join(here, 'package/bin/mkt2.mjs')

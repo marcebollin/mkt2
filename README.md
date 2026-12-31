@@ -6,9 +6,9 @@
 
 ## Give this to your agent
 
-> Run npx https://github.com/marcebollin/mkt2/releases/latest/download/mkt2.tgz init and follow the instructions
+> Run npx @marcebollin/mkt2@latest init and follow the instructions
 
-MKT2 checks the current directory and prints a setup guide. It leaves the project unchanged until the installation is applied. Node.js 22.18 or later is required. The CLI has zero runtime dependencies and makes no network requests. Downloading the package requires a connection.
+MKT2 checks the current directory and prints a setup guide. It leaves the project unchanged until the installation is applied. Node.js 22.18 or later is required. The CLI has zero runtime dependencies and makes no network requests. Downloading the package requires a connection. Install from [npm](https://www.npmjs.com/package/@marcebollin/mkt2) or the [GitHub release](https://github.com/marcebollin/mkt2/releases/latest).
 
 Run the same command with `update` to check for a skill update or `remove` to deactivate it. These operations preserve campaign data. The [portable archive](https://mkt2.marcebollin.com/mkt2.tgz) includes the CLI, skill, schemas and examples. Compare it against the [published SHA-256](https://mkt2.marcebollin.com/mkt2.tgz.sha256).
 
@@ -19,7 +19,7 @@ The fictional Willow Studio wants to fill a pottery class. A photo guide generat
 ```sh
 mkdir willow-studio
 cd willow-studio
-npm install --global https://github.com/marcebollin/mkt2/releases/latest/download/mkt2.tgz
+npm install --global @marcebollin/mkt2
 mkt2 init willow-studio --apply
 printf '%s\n' 'Fill a first pottery class. Compare two emails with the same offer.' | mkt2 add CAM-001 "Saturday class"
 mkt2 example plan | mkt2 plan --save
@@ -32,7 +32,7 @@ mkt2 check
 
 The guide delivered four bookings per production hour against two for the tour. The next brief suggests a matched repeat. The owner’s permanent decisions stay intact. Another [retailer](examples/retail/) uses fewer returns per order as its goal. A [newsletter](examples/newsletter/) reports subscriptions per 1,000 visits using raw visit counts.
 
-To avoid a global install, run the same commands with `npx https://github.com/marcebollin/mkt2/releases/latest/download/mkt2.tgz` in place of `mkt2`. From a source checkout use `node /path/to/mkt2/bin/mkt2.mjs --cwd /path/to/project` followed by the command. Use one separate library per business or brand.
+To avoid a global install, run the same commands with `npx @marcebollin/mkt2@latest` in place of `mkt2`. From a source checkout use `node /path/to/mkt2/bin/mkt2.mjs --cwd /path/to/project` followed by the command. Use one separate library per business or brand.
 
 ## Your workflow
 

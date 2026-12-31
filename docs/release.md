@@ -10,9 +10,13 @@ Each deployment includes the CLI archive, its checksum, the version, all public 
 
 ## CLI
 
-Choose a new semantic version in package.json for a distribution change. Keep the same version for site-only edits. CI checks that a changed package has a higher version. The release job publishes mkt2.tgz and its checksum on GitHub. It verifies an existing asset before reusing a release. This keeps the site and CLI available independently of the registry. The release job also publishes a scoped copy under @marcebollin/mkt2 in GitHub Packages. The optional npm job uses the GitHub trusted publisher for marcebollin/mkt2, workflow release.yml. GitHub uses the job's temporary package permission. Do not add an npm token to the repository.
+Use a new semantic version in package.json for changes to the published files. Keep the version for site-only edits. The CLI command is `mkt2`. Both registries use the package name `@marcebollin/mkt2`.
 
-The initial public package requires authorization by the package owner. For the trusted publisher use `npm trust github mkt2 --repo marcebollin/mkt2 --file release.yml --allow-publish` from an authenticated maintainer session. Confirm the entry with `npm trust list mkt2`. Enable the repository variable `MKT2_NPM_PUBLISH` with the value `true` after the first publication and publisher verification. Set `MKT2_USE_NPM=1` in the site build to use the short npm instruction. The default command uses the latest GitHub release. Keep the workflow restricted to main and avoid executing dependencies in the publishing job.
+The workflow runs the tests, packages the CLI once and attaches the archive and its checksum to a GitHub release. It submits the same archive to npm and GitHub Packages. A retry verifies the contents of existing downloads before continuing. The GitHub job token is only used for GitHub. Keep npm tokens out of the repository.
+
+The npm trusted publisher is `marcebollin/mkt2` with the workflow `release.yml`. Run `npm trust list @marcebollin/mkt2` to confirm it. The GitHub repository variable `MKT2_NPM_PUBLISH=true` enables public npm releases after verification on main. The initial 0.1.0 GitHub archive retained its original package name. Its npm copy used the scoped name with the same CLI and data formats.
+
+After npm finishes processing, verify `npx @marcebollin/mkt2@latest --version` from a clean folder. The site uses this npm package by default. For a registry outage, set `MKT2_USE_NPM=0` in the site build and redeploy to offer the GitHub archive command.
 
 ## Recovery
 
