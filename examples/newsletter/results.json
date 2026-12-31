@@ -1,0 +1,30 @@
+{
+  "schema": "mkt2.results/1",
+  "project": "paper-kite",
+  "campaign": "CAM-001",
+  "experiment": "EXP-001",
+  "market": "Canada",
+  "channel": "Website",
+  "audience": "First-time visitors",
+  "asOf": "2026-06-07",
+  "rows": [
+    {
+      "variant": "A",
+      "placement": "SIGNUP-A",
+      "published": "2026-06-01",
+      "units": 1500,
+      "values": {
+        "subscriptions": 12
+      }
+    },
+    {
+      "variant": "B",
+      "placement": "SIGNUP-B",
+      "published": "2026-06-01",
+      "units": 4500,
+      "values": {
+        "subscriptions": 27
+      }
+    }
+  ]
+}

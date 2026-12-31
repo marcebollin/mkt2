@@ -1,0 +1,72 @@
+<button class="example" type="button" aria-haspopup="dialog" aria-controls="campaign-demo">
+  Try an example <span aria-hidden="true">↗</span>
+</button>
+<dialog id="campaign-demo" aria-labelledby="demo-title">
+  <form method="dialog"><button aria-label="Close example" autofocus>×</button></form>
+  <p class="eyebrow">Willow Studio / EXP-001</p>
+  <h2 id="demo-title">Which email deserves another try?</h2>
+  <p>A fictional pottery studio has one free afternoon. Compare bookings per hour of work after seven days.</p>
+  <table>
+    <thead><tr><th scope="col">Email</th><th scope="col">Bookings</th><th scope="col">Hours</th><th scope="col">Per hour</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Photo guide</th><td>4</td><td>1</td><td>4</td></tr>
+      <tr><th scope="row">Studio tour</th><td>8</td><td id="hours">4</td><td id="rate">2</td></tr>
+    </tbody>
+  </table>
+  <label for="effort">Time to make the tour <output for="effort">4 hours</output></label>
+  <input id="effort" type="range" min="1" max="6" step="1" value="4"/>
+  <div class="scale"><span>1 hour</span><span>6 hours</span></div>
+  <p class="result" role="status"></p>
+  <a href="/about/#example">See the whole campaign <span aria-hidden="true">↗</span></a>
+</dialog>
+<script>
+  import { compare, display } from "../../lib/measure.mjs";
+  import plan from "../../examples/studio/plan.json";
+  import results from "../../examples/studio/results.json";
+  const demo = document.querySelector<HTMLDialogElement>("#campaign-demo")!;
+  const slider = demo.querySelector<HTMLInputElement>("input")!;
+  const showResult = () => {
+    const hours=Number(slider.value);
+    const input=structuredClone(results);
+    input.rows[1].units=hours;
+    const comparison=compare(plan,input);
+    const effort=hours+(hours===1?' hour':' hours');
+    demo.querySelector("output")!.textContent=effort;
+    slider.setAttribute('aria-valuetext',effort);
+    demo.querySelector("#hours")!.textContent=String(hours);
+    demo.querySelector("#rate")!.textContent=display(comparison.metrics[0].B.rate);
+    demo.querySelector(".result")!.textContent=comparison.metric==="attendances"
+      ? "Both earned four bookings per hour. The photo guide brought more attendees per hour at day 21, so try it again."
+      : comparison.variant==="A"
+      ? "Try the photo guide again. It brought fewer bookings overall and more for each hour of work."
+      : "Try the studio tour again. With a faster edit it brings more bookings for each hour of work.";
+  };
+  document.querySelector('[aria-controls="campaign-demo"]')!.addEventListener("click",()=>{
+    slider.value="4";showResult();demo.showModal();
+  });
+  slider.addEventListener("input",showResult);
+  if(location.hash==="#example"){ showResult();demo.showModal(); }
+</script>
+<style>
+  button{padding:0;min-height:2.75rem;background:none;border:none;color:var(--ink);font:inherit;cursor:pointer}
+  .example,dialog a{display:inline-flex;align-items:center;gap:.35rem;color:var(--ink-soft);font:500 .85rem var(--font-sans);text-decoration:underline;text-underline-offset:.25em;text-decoration-color:var(--muted)}
+  .example:hover,dialog a:hover{color:var(--white)}
+  .example span,a span{color:var(--orange)}
+  dialog{width:min(31rem,100% - 1.25rem);max-height:calc(100svh - 1.25rem);padding:clamp(1rem,5vw,2rem);background:var(--surface);border:1px solid var(--line-strong);color:var(--ink-soft);font:400 .95rem/1.55 var(--font-sans)}
+  dialog::backdrop{background:rgb(0 0 0 / 75%)}
+  form{position:absolute;right:.5rem;top:.5rem}
+  form button{width:2.75rem;font-size:1.45rem}
+  h2{max-width:19ch;margin:1rem 0;font:400 clamp(1.55rem,5vw,2rem)/1.15 var(--font-serif)}
+  .eyebrow{margin:0;color:var(--muted);font:.8rem var(--font-mono)}
+  table{border-collapse:collapse;width:100%;margin:1.25rem 0 1.75rem;font:400 clamp(.7rem,3.5vw,.875rem)/1.35 var(--font-sans);font-variant-numeric:tabular-nums}
+  th,td{text-align:right;border-bottom:1px solid var(--line);padding:.7rem 0 .7rem .33rem;font-weight:400}
+  th:first-child{text-align:left;padding-left:0}
+  td:last-child{color:var(--ink);font-weight:650}
+  thead,.scale{color:#afb3b1}
+  .scale,label{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.875rem}
+  .scale{font-size:.75rem}
+  output{font-variant-numeric:tabular-nums;color:var(--vinaceous-cinnamon);white-space:nowrap}
+  input{display:block;width:100%;margin:.25rem 0;accent-color:var(--orange);min-height:2rem;cursor:pointer}
+  .result{min-height:3lh;margin:1.35rem 0;color:var(--ink)}
+  :is(button,input,a):focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+</style>

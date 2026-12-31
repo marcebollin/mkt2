@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found — MKT2"
+  description="The requested MKT2 page could not be found."
+  canonicalPath="/404.html"
+  bodyClass="not-found-body"
+>
+  <main>
+    <h1>This page has moved on.</h1>
+    <a href="/">Back to the home page</a>
+  </main>
+</BaseLayout>
+
+<style>
+  :global(.not-found-body) {
+    display: grid;
+    place-items: center;
+  }
+
+  main {
+    width: min(100% - 2rem, 40rem);
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font: 400 clamp(2.4rem, 6vw, 3.9rem)/1.05 var(--font-serif);
+    letter-spacing: -.03em;
+  }
+
+  a {
+    display: inline-block;
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font: 500 .95rem/1.4 var(--font-sans);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: .2em;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  a:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: .3rem;
+  }
+</style>

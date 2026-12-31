@@ -1,0 +1,26 @@
+{
+  "schema": "mkt2.plan/1",
+  "project": "tide-linen",
+  "market": "National",
+  "channel": "Storefront",
+  "audience": "First orders",
+  "campaign": "CAM-001",
+  "experiment": "EXP-001",
+  "title": "Getting the size right",
+  "hypothesis": "A measured diagram can reduce returns per order.",
+  "variable": "Fit guide",
+  "variants": {
+    "A": "Size table",
+    "B": "Measured diagram"
+  },
+  "unit": "order",
+  "minUnits": 100,
+  "metrics": [
+    {
+      "name": "returns",
+      "days": 30,
+      "goal": "lower",
+      "minDifference": 0.01
+    }
+  ]
+}

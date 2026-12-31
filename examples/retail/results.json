@@ -1,0 +1,30 @@
+{
+  "schema": "mkt2.results/1",
+  "project": "tide-linen",
+  "market": "National",
+  "channel": "Storefront",
+  "audience": "First orders",
+  "campaign": "CAM-001",
+  "experiment": "EXP-001",
+  "asOf": "2026-08-05",
+  "rows": [
+    {
+      "placement": "RETAIL-A",
+      "variant": "A",
+      "published": "2026-07-01",
+      "units": 200,
+      "values": {
+        "returns": 16
+      }
+    },
+    {
+      "placement": "RETAIL-B",
+      "variant": "B",
+      "published": "2026-07-01",
+      "units": 250,
+      "values": {
+        "returns": 10
+      }
+    }
+  ]
+}

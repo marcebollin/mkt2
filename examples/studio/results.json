@@ -1,0 +1,32 @@
+{
+  "schema": "mkt2.results/1",
+  "project": "willow-studio",
+  "market": "Local",
+  "channel": "Newsletter",
+  "audience": "First-time guests",
+  "campaign": "CAM-001",
+  "experiment": "EXP-001",
+  "asOf": "2026-08-05",
+  "rows": [
+    {
+      "placement": "STUDIO-A",
+      "variant": "A",
+      "published": "2026-07-01",
+      "units": 1,
+      "values": {
+        "bookings": 4,
+        "attendances": 3
+      }
+    },
+    {
+      "placement": "STUDIO-B",
+      "variant": "B",
+      "published": "2026-07-01",
+      "units": 4,
+      "values": {
+        "bookings": 8,
+        "attendances": 5
+      }
+    }
+  ]
+}

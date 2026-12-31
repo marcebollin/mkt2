@@ -1,0 +1,464 @@
+---
+import packageInfo from "../../package.json";
+import schemaVersions from "../../schema/versions.json";
+import CopyButton from "../components/CopyButton.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { prompts } from "../lib/prompts";
+import { instruction } from "../lib/install";
+
+type Reference = {
+  label: string;
+  url: string;
+  explanation?: string;
+};
+
+type Annotation = {
+  explanation: string;
+  reference?: Reference;
+};
+
+const annotations: Record<string,Annotation> = {
+  "Start here": { explanation: "Each operation starts by checking which project owns the files." },
+  "Inspect the project": { explanation: "Your existing tools and constraints shape the first campaign." },
+  "Install the skill": { explanation: "One canonical copy works with agents that read Markdown." },
+  "Fill the brief": { explanation: "The team chooses its audience, offer and measure of success." },
+  "Campaign memory": { explanation: "Bring a short list of IDs into a new session instead of copying an entire conversation." },
+  "Creative review": { explanation: "The reviewer must see the exact version that will be used." },
+  "Performance feedback": { explanation: "A result may guide another test. A person decides whether to change the strategy." },
+  "Check ownership": { explanation: "Preserve local experiments and edits across updates." },
+  "Refresh the skill": { explanation: "The CLI manages a small, named set of files." },
+  "Inspect ownership": { explanation: "Identify which files MKT2 created." },
+  "Remove activation": { explanation: "Stop loading the skill while keeping the marketing library." },
+  "Verify": { explanation: "Run the checks in the real project and report what changed." }
+};
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/`/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+type PromptSection = {
+  title: string;
+  id: string;
+  level: number;
+  startLine: number;
+  lines: string[];
+  annotation?: Annotation;
+};
+
+function parsePrompt(promptId: string, rawPrompt: string, annotations: Record<string, Annotation>) {
+  const source = rawPrompt.replace(/\r\n/g, "\n").replace(/\n$/, "");
+  const lines = source.split("\n");
+  const sections: PromptSection[] = [];
+  let inFence = false;
+  let current: PromptSection = {
+    title: "Start here",
+    id: `${promptId}-start-here`,
+    level: 1,
+    startLine: 1,
+    lines: [],
+    annotation: annotations["Start here"]
+  };
+
+  for (const [index, line] of lines.entries()) {
+    const fenceLine = line.trimStart().startsWith("```");
+    const heading = !inFence ? line.match(/^(##|###)\s+(.+)$/) : null;
+
+    if (heading && current.lines.length > 0) {
+      sections.push(current);
+      const title = heading[2];
+      current = {
+        title,
+        id: `${promptId}-${slugify(title)}`,
+        level: heading[1].length,
+        startLine: index + 1,
+        lines: [],
+        annotation: annotations[title]
+      };
+    }
+
+    current.lines.push(line);
+    if (fenceLine) inFence = !inFence;
+  }
+
+  sections.push(current);
+  return { sections };
+}
+
+// Split a title on backticks so `code` segments can render as <code>.
+function titleParts(value: string) {
+  return value.split("`");
+}
+
+const surfaces = [
+  ["init","Install","Set up a marketing library in your project. Start with the audience, the offer and the business outcome."],
+  ["update","Update","Check local changes and refresh the installed skill. Preserve project decisions and results."],
+  ["remove","Remove","Remove the managed skill and Claude link. Keep your brief, drafts and findings."]
+] as const;
+const promptDefinitions = surfaces.map(([id,tabLabel,summary])=>({
+  id,tabLabel,summary,instruction:instruction(id),
+  rawUrl:"/"+id+"-prompt.txt",
+  githubUrl:"https://github.com/marcebollin/mkt2/blob/"+(process.env.MKT2_SOURCE_REF || "main")+"/prompts/"+id+".md",
+  prompt:parsePrompt(id,prompts[id],annotations)
+}));
+const currentRelease = schemaVersions.releases.find(
+  (release) => release.version === schemaVersions.currentSchemaVersion
+);
+---
+
+<BaseLayout
+  title="How MKT2 works"
+  description="Inspect the exact prompts an agent follows to install, update or remove the MKT2 marketing skill."
+  canonicalPath="/how/"
+>
+  <SiteHeader current="how" />
+
+  <main class="doc">
+    <header class="doc-hero">
+      <h1>Inside the MKT2 skill</h1>
+      <p class="doc-lead">
+        Read the same instructions your agent receives. The CLI also checks your local installation before it suggests changes.
+      </p>
+      <p class="doc-meta">
+        CLI v{packageInfo.version} / schema {schemaVersions.currentSchemaVersion}{currentRelease?.date ? ` / ${currentRelease.date}` : ""}
+      </p>
+    </header>
+
+    <div class="prompt-tabs" role="tablist" aria-label="Choose a MKT2 prompt">
+      {promptDefinitions.map((definition, index) => (
+        <button
+          aria-controls={`${definition.id}-prompt-panel`}
+          aria-selected={index === 0 ? "true" : "false"}
+          data-prompt-tab={definition.id}
+          id={`${definition.id}-prompt-tab`}
+          role="tab"
+          tabindex={index === 0 ? 0 : -1}
+          type="button"
+        >
+          {definition.tabLabel}
+        </button>
+      ))}
+    </div>
+
+    {promptDefinitions.map((definition, definitionIndex) => (
+      <section
+        aria-labelledby={`${definition.id}-prompt-tab`}
+        class="prompt-panel"
+        data-prompt-panel={definition.id}
+        hidden={definitionIndex !== 0}
+        id={`${definition.id}-prompt-panel`}
+        role="tabpanel"
+        tabindex="0"
+      >
+        <h2 class="sr-only">{definition.tabLabel} prompt</h2>
+        <div class="prompt-summary">
+          <p>{definition.summary}</p>
+          <div class="prompt-links">
+            <a href={definition.rawUrl}>Raw prompt</a>
+            <a href={definition.githubUrl} rel="noopener noreferrer" target="_blank">
+              Source on GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <CopyButton
+              text={definition.instruction}
+              label={`Copy command for ${definition.id}`}
+              className="copy-command"
+              displayText="Copy command"
+              confirmedText="Copied"
+            />
+          </div>
+        </div>
+
+        <div class="prompt-layout">
+          <nav class="prompt-map" aria-label={`${definition.tabLabel} prompt sections`}>
+            <ol>
+              {definition.prompt.sections.map((section) => (
+                <li class:list={[section.level === 3 && "prompt-map__subsection"]}>
+                  <a href={`#${section.id}`}>
+                    {titleParts(section.title).map((part, index) => (index % 2 ? <code>{part}</code> : part))}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div class="prompt-sections">
+            {definition.prompt.sections.map((section) => {
+              const Heading = section.level === 3 ? "h4" : "h3";
+              const { annotation } = section;
+
+              return (
+                <article class="prompt-section" id={section.id}>
+                  <Heading>
+                    {titleParts(section.title).map((part, index) => (index % 2 ? <code>{part}</code> : part))}
+                  </Heading>
+                  {annotation && (
+                    <p class="prompt-section__why">
+                      {annotation.explanation}
+                      {annotation.reference && (
+                        <>
+                          {" "}Influenced by{" "}
+                          <a href={annotation.reference.url} rel="noopener noreferrer" target="_blank">
+                            {annotation.reference.label}
+                          </a>.
+                        </>
+                      )}
+                    </p>
+                  )}
+                  <ol class="prompt-lines" start={section.startLine} aria-label={`${section.title} prompt lines`}>
+                    {section.lines.map((line) => (
+                      <li><code>{line || " "}</code></li>
+                    ))}
+                  </ol>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    ))}
+  </main>
+
+  <SiteFooter />
+
+  <script is:inline src="/scripts/how.js" defer></script>
+</BaseLayout>
+
+<style>
+  .prompt-tabs {
+    display: flex;
+    gap: 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prompt-tabs button {
+    margin-bottom: -1px;
+    padding: .85rem 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: 400 1.15rem/1 var(--font-serif);
+    cursor: pointer;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .prompt-tabs button:hover {
+    color: var(--ink);
+  }
+
+  .prompt-tabs button[aria-selected="true"] {
+    border-bottom-color: var(--accent);
+    color: var(--ink);
+  }
+
+  [data-prompt-panel][hidden] {
+    display: none;
+  }
+
+  .prompt-panel:focus-visible {
+    outline: none;
+  }
+
+  .prompt-summary {
+    max-width: 44rem;
+    padding: 1.75rem 0 3.5rem;
+  }
+
+  .prompt-summary p {
+    margin: 0;
+    color: var(--ink-soft);
+    font: 400 1rem/1.7 var(--font-sans);
+  }
+
+  .prompt-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .prompt-links a,
+  :global(.copy-command.command-button) {
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0;
+    color: var(--muted);
+    font: 500 .875rem/1.4 var(--font-sans);
+    text-decoration: none;
+  }
+
+  .prompt-links a:hover,
+  :global(.copy-command.command-button:hover),
+  :global(.copy-command.command-button--confirmed) {
+    color: var(--ink);
+  }
+
+  :global(.copy-command .command-labels) {
+    display: inline-grid;
+  }
+
+  :global(.copy-command .command-label) {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition: opacity 160ms ease;
+  }
+
+  :global(.copy-command .command-label--confirmed),
+  :global(.copy-command.command-button--confirmed .command-label--idle) {
+    opacity: 0;
+  }
+
+  :global(.copy-command.command-button--confirmed .command-label--confirmed) {
+    opacity: 1;
+  }
+
+  .prompt-layout {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+    gap: 4rem;
+  }
+
+  .prompt-map {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100svh - 3rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .prompt-map ol {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .prompt-map a {
+    position: relative;
+    display: block;
+    padding: .32rem 0 .32rem .85rem;
+    color: var(--muted);
+    font: 400 .8rem/1.35 var(--font-sans);
+    text-decoration: none;
+  }
+
+  .prompt-map a::before {
+    position: absolute;
+    top: .3rem;
+    bottom: .3rem;
+    left: 0;
+    width: 1px;
+    background: var(--line);
+    content: "";
+  }
+
+  .prompt-map__subsection a {
+    padding-left: 1.6rem;
+  }
+
+  .prompt-map a:hover,
+  .prompt-map a[aria-current="location"] {
+    color: var(--ink);
+  }
+
+  .prompt-map a[aria-current="location"]::before {
+    width: 2px;
+    background: var(--accent);
+  }
+
+  .prompt-map code,
+  .prompt-section h3 code,
+  .prompt-section h4 code {
+    font-family: var(--font-mono);
+    font-size: .85em;
+  }
+
+  .prompt-sections {
+    min-width: 0;
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .prompt-section {
+    min-width: 0;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .prompt-section h3,
+  .prompt-section h4 {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .prompt-section h3 {
+    font-size: 1.45rem;
+    letter-spacing: -.01em;
+  }
+
+  .prompt-section h4 {
+    font-size: 1.15rem;
+  }
+
+  .prompt-section__why {
+    max-width: 44rem;
+    margin: .5rem 0 0;
+    color: var(--muted);
+    font: 400 .95rem/1.65 var(--font-sans);
+  }
+
+  .prompt-lines {
+    margin: 1.1rem 0 0;
+    padding: 1rem 1.25rem 1rem 3.75rem;
+    background: var(--surface);
+    color: #5c605e;
+    font: 500 .74rem/1.7 var(--font-mono);
+  }
+
+  .prompt-lines li {
+    padding-left: .6rem;
+  }
+
+  .prompt-lines code {
+    display: block;
+    min-width: 0;
+    color: #c8cbc8;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 860px) {
+    .prompt-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .prompt-map {
+      display: none;
+    }
+
+    .prompt-lines {
+      padding-left: 2.75rem;
+      margin-inline: -1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prompt-tabs button,
+    :global(.copy-command .command-label) {
+      transition: none;
+    }
+  }
+</style>
