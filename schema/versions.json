@@ -1,0 +1,16 @@
+{
+  "currentSchemaVersion": "1",
+  "releases": [
+    {
+      "version": "1",
+      "date": "2026-12-31",
+      "library": "marketing.sd2/1",
+      "activation": "mkt2.install/1",
+      "formats": [
+        "mkt2.plan/1",
+        "mkt2.draft/1",
+        "mkt2.results/1"
+      ]
+    }
+  ]
+}

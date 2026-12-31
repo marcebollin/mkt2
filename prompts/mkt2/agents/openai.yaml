@@ -1,0 +1,4 @@
+interface:
+  display_name: "MKT2"
+  short_description: "Plan marketing tests and learn from campaign results"
+  default_prompt: "Use $mkt2 to turn our last campaign into one testable next brief."

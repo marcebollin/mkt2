@@ -1,0 +1,27 @@
+{
+  "schema": "mkt2.plan/1",
+  "project": "paper-kite",
+  "campaign": "CAM-001",
+  "experiment": "EXP-001",
+  "market": "Canada",
+  "channel": "Website",
+  "audience": "First-time visitors",
+  "title": "Free newsletter introduction",
+  "hypothesis": "A maker checklist will lead to more confirmed subscriptions per thousand visits.",
+  "variable": "Signup page example",
+  "variants": {
+    "A": "Checklist",
+    "B": "Sample issue"
+  },
+  "unit": "visits",
+  "per": 1000,
+  "minUnits": 1000,
+  "metrics": [
+    {
+      "name": "subscriptions",
+      "days": 7,
+      "goal": "higher",
+      "minDifference": 0.5
+    }
+  ]
+}

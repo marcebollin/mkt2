@@ -1,0 +1,246 @@
+---
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import CopyInstruction from "../components/CopyInstruction.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const files = `.marketing/
+  BRAND.md           Voice and claim boundaries
+  AUDIENCES.md       People and problems
+  STRATEGY.md        Offers, goals and channels
+  DECISIONS.md       Rules the owner approved
+  campaigns/         Briefs
+  experiments/       Plans and comparisons
+  creative/          Local review copies
+  competitors/       Research and sources
+  learnings/         Measured results
+  proposals/         Changes for human review
+  workflows/         Repeatable assignments`;
+---
+<BaseLayout title="What is MKT2?" description="Keep a marketing campaign in a folder your team and agents can read. See one complete experiment and run the CLI." canonicalPath="/about/">
+  <SiteHeader current="about" />
+  <main class="doc">
+    <header class="doc-hero">
+      <h1>A memory for your marketing team.</h1>
+      <p class="doc-lead">MKT2 keeps the brief, the creative and the result in one project. Start a fresh conversation and your agent can pick up the last decision.</p>
+    </header>
+    <section class="doc-section" id="example">
+      <h2>One campaign</h2>
+      <div class="doc-body">
+        <p>Willow Studio wants to fill a Saturday pottery class. The owner has one afternoon to make an email. Should it feature a photo guide or a filmed tour?</p>
+        <dl class="examples">
+          <div><dt>01 / Agree on the outcome</dt><dd>Bookings per hour of production after seven days. If the two formats tie, check attendance after 21 days.</dd></div>
+          <div><dt>02 / Change one thing</dt><dd>Show the same offer to comparable groups of first-time guests. A reviewer checks the final text and assets for each version.</dd></div>
+          <div><dt>03 / Compare the effort</dt><dd>Four bookings in one hour for the guide. Eight bookings in four hours for the tour. The guide brought twice as many bookings per hour.</dd></div>
+          <div><dt>04 / Choose the next test</dt><dd>Repeat the guide against a faster cut of the tour. Keep the result in the brief until a second run gives the owner enough reason to change course.</dd></div>
+        </dl>
+        <p>These are fictional numbers. <a href="/#example">Change the editing time in the demo</a> to see how the recommendation moves.</p>
+      </div>
+    </section>
+    <section class="doc-section">
+      <h2>Make it yours</h2>
+      <div class="doc-body">
+        <p>Choose your own industry, metric and channel. A retailer can test fewer returns per order. A newsletter can compare subscribers per thousand visits. A sales team can track qualified conversations per event.</p>
+        <p>Give research, writing, review and analysis a separate brief. Each role reads a few records from the same folder. You choose the people, agents and tools.</p>
+        <p>The CLI runs locally with Node.js 22.18 or later. It needs no account, model API, database or hosted dashboard.</p>
+      </div>
+    </section>
+    <section class="doc-section" id="use-it">
+      <h2>Give it to an agent</h2>
+      <div class="doc-body">
+        <div class="instructions">
+          <CopyInstruction label="Install" action="init" description="Preview setup in your project. The agent can then create the library and connect the skill." />
+          <CopyInstruction label="Update" action="update" description="Refresh the skill and keep the campaign history." />
+          <CopyInstruction label="Remove" action="remove" description="Deactivate the skill. Your records stay in place." />
+        </div>
+        <p><a href="/how/">Read the prompts</a> or <a href="/mkt2.tgz" download>download the CLI</a> with its <a href="/mkt2.tgz.sha256">checksum</a>.</p>
+      </div>
+    </section>
+    <section class="doc-section">
+      <h2>What you keep</h2>
+      <div class="doc-body">
+        <p>Markdown works with any editor. A small set of JSON files makes experiments reproducible. Your marketing data stays in your project.</p>
+        <pre><code>{files}</code></pre>
+        <p>The CLI can propose another test. The owner decides which lesson becomes a rule. People still approve, publish and spend through their existing tools.</p>
+      </div>
+    </section>
+    <section class="doc-section">
+      <h2>Where it started</h2>
+      <div class="doc-body">
+        <p>MKT2 adapts the project memory and visual language of <a href="https://sd2.marcebollin.com/">SD2</a> for marketing. You can use either one independently.</p>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+<style>
+  .doc-section {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 4rem;
+    padding-block: 3.5rem;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--ink);
+    font: 400 1.45rem/1.2 var(--font-serif);
+    letter-spacing: -.01em;
+  }
+
+  .doc-body {
+    min-width: 0;
+    max-width: 40rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .doc-body p,
+  .doc-body li {
+    margin: 0;
+    color: var(--ink-soft);
+    font: 400 1rem/1.7 var(--font-sans);
+  }
+
+  .doc-body h3 {
+    margin: 0;
+    color: var(--ink);
+    font: 400 1.15rem/1.3 var(--font-serif);
+  }
+
+  .doc-body > h3 {
+    margin-top: 1.5rem;
+  }
+
+  .doc-body strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .doc-body :not(pre) > code {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: .88em;
+  }
+
+  .steps,
+  .triggers,
+  .sources,
+  .examples {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .steps p,
+  .sources p {
+    margin: .35rem 0 0;
+    color: var(--muted);
+    font-size: .95rem;
+    line-height: 1.65;
+  }
+
+  .examples {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .examples dt {
+    color: var(--ink);
+    font: 400 1.15rem/1.35 var(--font-serif);
+  }
+
+  .examples dd {
+    margin: .35rem 0 0;
+    color: var(--muted);
+    font: 400 .95rem/1.65 var(--font-sans);
+  }
+
+  .triggers {
+    display: grid;
+    gap: .4rem;
+  }
+
+  .triggers li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+
+  .triggers li::before {
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    content: "–";
+  }
+
+  .instructions {
+    display: grid;
+    gap: 1.75rem;
+    margin-top: .25rem;
+  }
+
+  pre {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    background: var(--surface);
+  }
+
+  pre code {
+    display: block;
+    color: var(--ink-soft);
+    font: 500 .78rem/1.75 var(--font-mono);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+
+  details pre {
+    margin-top: .5rem;
+  }
+
+  details pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-body > details + details {
+    margin-top: -.75rem;
+  }
+
+  summary {
+    width: fit-content;
+    color: var(--ink);
+    font: 500 .95rem/1.6 var(--font-sans);
+    cursor: pointer;
+  }
+
+  .sources {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .sources a {
+    font: 400 1.15rem/1.35 var(--font-serif);
+  }
+
+  .also {
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  @media (max-width: 860px) {
+    .doc-section {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      padding-block: 2.75rem;
+    }
+  }
+</style>

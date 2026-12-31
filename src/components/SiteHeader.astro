@@ -1,0 +1,128 @@
+---
+import AnimatedWordmark from "./AnimatedWordmark.astro";
+import Motion from "./Motion.astro";
+import GitHubLink from "./GitHubLink.astro";
+
+interface Props {
+  current?: "about" | "how";
+}
+
+const { current } = Astro.props;
+const isLanding = !current;
+---
+
+<header
+  class:list={[
+    "site-header",
+    isLanding ? "site-header--landing" : "site-header--internal"
+  ]}
+>
+  {!isLanding && (
+    <a class="site-header__brand" href="/" aria-label="(mkt)2 home">
+      <AnimatedWordmark variant="compact" decorative />
+    </a>
+  )}
+
+  <nav class="site-header__nav" aria-label="Learn about MKT2">
+    <a href="/about" aria-current={current === "about" ? "page" : undefined}>What is this?</a>
+    <a href="/how" aria-current={current === "how" ? "page" : undefined}>How it works</a>
+    <GitHubLink />
+    {isLanding && <Motion />}
+  </nav>
+</header>
+
+<style>
+  .site-header--landing {
+    position: absolute;
+    z-index: 2;
+    top: clamp(1rem, 3vw, 2.25rem);
+    right: clamp(1rem, 3vw, 2.25rem);
+  }
+
+  .site-header--internal {
+    width: min(100% - 2rem, var(--page-width));
+    min-height: 4.75rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .site-header__nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(.625rem, 1.5vw, 1.25rem);
+  }
+
+  .site-header__nav > a {
+    display: inline-flex;
+    align-items: center;
+    padding: .65rem 0;
+    color: var(--muted);
+    font: 500 .85rem/1 var(--font-sans);
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .site-header__nav > a:hover,
+  .site-header__nav > a[aria-current="page"] {
+    color: var(--ink);
+  }
+
+  .site-header__nav > a[aria-current="page"] {
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .site-header__nav > a:focus-visible,
+  .site-header__brand:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: .25rem;
+  }
+
+  :global(.landing--capture) .site-header--landing {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .site-header--internal {
+      min-height: 4.5rem;
+      gap: 1rem;
+    }
+
+    .site-header__nav {
+      gap: .75rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .site-header--landing {
+      top: .75rem;
+      right: .75rem;
+    }
+
+    .site-header--landing .site-header__nav > a {
+      padding: .55rem .5rem;
+      font-size: .75rem;
+    }
+  }
+
+  @media (max-width: 510px) {
+    .site-header--internal { gap: .5rem; width: calc(100% - 1.5rem); }
+    .site-header--internal .site-header__nav { gap: .65rem; }
+    .site-header--internal .site-header__nav > a { font-size: .73rem; }
+    .site-header__brand :global(.animated-wordmark) { width: 4.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header__nav > a {
+      transition: none;
+    }
+  }
+</style>

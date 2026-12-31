@@ -1,0 +1,13 @@
+{
+  "schema": "mkt2.draft/1",
+  "project": "willow-studio",
+  "campaign": "CAM-001",
+  "experiment": "EXP-001",
+  "placement": "STUDIO-A",
+  "variant": "A",
+  "version": 1,
+  "channel": "Newsletter",
+  "format": "Photo guide",
+  "content": "Your first cup starts with a ball of clay. Our Saturday workshop covers shaping, glazing and firing. Choose a spot at the wheel.",
+  "assets": []
+}

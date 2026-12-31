@@ -1,0 +1,32 @@
+{
+  "schema": "mkt2.plan/1",
+  "project": "willow-studio",
+  "market": "Local",
+  "channel": "Newsletter",
+  "audience": "First-time guests",
+  "campaign": "CAM-001",
+  "experiment": "EXP-001",
+  "title": "First pottery class",
+  "hypothesis": "A finished cup will generate more bookings per hour than a studio tour.",
+  "variable": "Format",
+  "variants": {
+    "A": "Photo guide",
+    "B": "Studio tour"
+  },
+  "unit": "production hour",
+  "minUnits": 1,
+  "metrics": [
+    {
+      "name": "bookings",
+      "days": 7,
+      "goal": "higher",
+      "minDifference": 0.25
+    },
+    {
+      "name": "attendances",
+      "days": 21,
+      "goal": "higher",
+      "minDifference": 0.1
+    }
+  ]
+}
