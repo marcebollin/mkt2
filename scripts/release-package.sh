@@ -11,11 +11,6 @@ fi
 version=$(node -p 'require("./package.json").version')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 tag=v$version
-if gh release view "$tag" >/dev/null 2>&1; then
-  echo "Release $tag exists."
-  exit 0
-fi
-
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 npm test
@@ -23,7 +18,24 @@ npm run eval
 archive=$(npm pack --pack-destination "$work" --json --ignore-scripts | jq -er '.[0].filename')
 tar -xzf "$work/$archive" -C "$work"
 test "$(node "$work/package/bin/mkt2.mjs" --version)" = "$version"
-(cd "$work" && sha256sum "$archive" > "$archive.sha256")
+mv "$work/$archive" "$work/mkt2.tgz"
+(cd "$work" && sha256sum mkt2.tgz > mkt2.tgz.sha256)
+
+# Keep the public download independent from the two registries. Verify an
+# earlier manual release before reusing it. Never overwrite an existing tag.
+if gh release view "$tag" >/dev/null 2>&1; then
+  mkdir "$work/released"
+  gh release download "$tag" --pattern 'mkt2.tgz*' --dir "$work/released"
+  (
+    cd "$work/released"
+    sha256sum -c mkt2.tgz.sha256
+    tar -xzf mkt2.tgz
+    diff -qr "$work/package" package
+  )
+  echo "Verified the existing $tag download."
+else
+  gh release create "$tag" "$work/mkt2.tgz" "$work/mkt2.tgz.sha256" --target "$GITHUB_SHA" --generate-notes --latest
+fi
 
 # A retry can find the same package on one registry. Compare actual contents,
 # independent of npm's tar metadata, before letting the release proceed.
@@ -41,7 +53,11 @@ publish_if_missing() {
     npm publish "$dir" --ignore-scripts --access public --registry "$registry"
   fi
 }
-publish_if_missing mkt2 https://registry.npmjs.org "$work/package"
+if [[ "${MKT2_NPM_PUBLISH:-false}" == "true" ]]; then
+  publish_if_missing mkt2 https://registry.npmjs.org "$work/package"
+else
+  echo "npm distribution awaits owner setup. The public GitHub download is available."
+fi
 
 # Only the scoped copy uses GitHub's ephemeral job token.
 cp -R "$work/package" "$work/scoped"
@@ -49,4 +65,3 @@ cp -R "$work/package" "$work/scoped"
 printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$work/scoped.npmrc"
 export NODE_AUTH_TOKEN="$GH_TOKEN" NPM_CONFIG_USERCONFIG="$work/scoped.npmrc"
 publish_if_missing @marcebollin/mkt2 https://npm.pkg.github.com "$work/scoped"
-gh release create "$tag" "$work/$archive" "$work/$archive.sha256" --target "$GITHUB_SHA" --generate-notes --latest

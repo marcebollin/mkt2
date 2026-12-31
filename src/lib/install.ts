@@ -1,8 +1,8 @@
-// A first deployment can serve the verified build while npm publication is pending.
+// The public release asset works without a registry account or a browser challenge.
 export const cli =
-  process.env.MKT2_INSTALL_FROM_ARCHIVE === '1'
-    ? 'npx https://mkt2.marcebollin.com/mkt2.tgz'
-    : 'npx mkt2@latest'
+  process.env.MKT2_USE_NPM === '1'
+    ? 'npx mkt2@latest'
+    : 'npx https://github.com/marcebollin/mkt2/releases/latest/download/mkt2.tgz'
 export function instruction(action: string) {
   return `Run ${cli} ${action} and follow the instructions`
 }

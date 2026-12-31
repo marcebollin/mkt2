@@ -38,3 +38,4 @@ jobs:
         run: bash scripts/release-package.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          MKT2_NPM_PUBLISH: ${{ vars.MKT2_NPM_PUBLISH }}
