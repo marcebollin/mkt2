@@ -4,6 +4,10 @@ import { readFileSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 const root = 'https://mkt2.marcebollin.com'
+const expectedCommand =
+  process.env.MKT2_USE_NPM === '0'
+    ? 'npx https://github.com/marcebollin/mkt2/releases/latest/download/mkt2.tgz'
+    : 'npx @marcebollin/mkt2@latest'
 const csp = readFileSync('dist/_headers', 'utf8').match(/Content-Security-Policy: (.+)/)[1]
 const captures = process.env.MKT2_SCREEN_DIR
 for (const engine of [chromium, webkit]) {
@@ -103,6 +107,10 @@ for (const engine of [chromium, webkit]) {
         await page.locator('[data-copy-button]').click()
         assert.equal(
           await page.evaluate(() => window.clip),
+          `Run ${expectedCommand} ${action} and follow the instructions`,
+        )
+        assert.equal(
+          await page.evaluate(() => window.clip),
           await page
             .locator('.usage-instruction')
             .evaluate((e) => e.textContent.trim().replace(/\s+/g, ' ')),
@@ -128,7 +136,10 @@ for (const engine of [chromium, webkit]) {
       await page.getByRole('tab', { name: 'Remove', selected: true }).waitFor()
       assert.equal(new URL(page.url()).searchParams.get('prompt'), 'remove')
       await page.locator('[data-prompt-panel="remove"] [data-copy-button]').click()
-      assert.match(await page.evaluate(() => window.clip), /remove and follow the instructions/)
+      assert.equal(
+        await page.evaluate(() => window.clip),
+        `Run ${expectedCommand} remove and follow the instructions`,
+      )
       assert.deepEqual(errors, [])
       await context.close()
       console.log(engine.name(), width, 'passed')
