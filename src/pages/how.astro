@@ -100,10 +100,12 @@ const surfaces = [
   ["update","Update","Check local changes and refresh the installed skill. Preserve project decisions and results."],
   ["remove","Remove","Remove the managed skill and Claude link. Keep your brief, drafts and findings."]
 ] as const;
+const commit = process.env.MKT2_SOURCE_REF || process.env.WORKERS_CI_COMMIT_SHA || "";
+const sourceRef = /^[a-f0-9]{40}$/.test(commit) ? commit : "main";
 const promptDefinitions = surfaces.map(([id,tabLabel,summary])=>({
   id,tabLabel,summary,instruction:instruction(id),
   rawUrl:"/"+id+"-prompt.txt",
-  githubUrl:"https://github.com/marcebollin/mkt2/blob/"+(process.env.MKT2_SOURCE_REF || "main")+"/prompts/"+id+".md",
+  githubUrl:"https://github.com/marcebollin/mkt2/blob/"+sourceRef+"/prompts/"+id+".md",
   prompt:parsePrompt(id,prompts[id],annotations)
 }));
 const currentRelease = schemaVersions.releases.find(

@@ -29,12 +29,21 @@ const fetchBytes = async (pathname, attempt) => {
   const url = new URL(pathname, deploymentUrl)
   url.searchParams.set('deployment-verification', `${verificationToken}-${attempt}`)
 
-  const response = await fetch(url, {
-    headers: {
-      'cache-control': 'no-cache',
-      pragma: 'no-cache',
-    },
-  })
+  let response
+  try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(15_000),
+      headers: {
+        'cache-control': 'no-cache',
+        pragma: 'no-cache',
+      },
+    })
+  } catch (error) {
+    throw new Error(url.pathname + ' could not load (' + (error.cause?.code ?? error.name) + ')')
+  }
+  if (response.headers.get('cf-mitigated') === 'challenge') {
+    throw new Error('Cloudflare challenged the deployment check at ' + url.pathname)
+  }
 
   return {
     bytes: Buffer.from(await response.arrayBuffer()),

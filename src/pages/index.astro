@@ -42,7 +42,7 @@ const initialInstruction = instruction("init");
       <div class="usage-message">
         <p class="usage-lead">Give your agent this instruction.</p>
         <p class="usage-instruction" aria-live="polite">
-          Run {cli} <span class="command-action command-action--changing" data-command-action
+          Run {cli.split("/releases/").map((part, i) => i ? <><wbr />/releases/{part}</> : part)} <span class="command-action command-action--changing" data-command-action
             >init</span
           > and
           follow the instructions
@@ -186,7 +186,7 @@ const initialInstruction = instruction("init");
   .usage-instruction {
     margin: 0;
     color: var(--ink-soft);
-    font-size: clamp(.95rem, 2vw, 1.2rem);
+    font-size: clamp(.95rem, 1.65vw, 1.075rem);
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
